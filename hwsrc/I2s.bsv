@@ -8,6 +8,7 @@ import I2sRegs::*;
 
 typedef struct {
   Bool rx;
+  Bool tdm;
 } I2sCfg;
 
 interface I2sPins;
@@ -57,9 +58,18 @@ module mkI2s#(I2sCfg cfg)(I2sIfc#(aw, dw))
     rxrR <- mkReg(0);
   end
 
+  Reg#(Bool) frameEv    <- mkReg(False);
+  Reg#(Bool) injPend[2] <- mkCReg(2, False);
+
+  rule mark;
+    if (r.irq_set_wr && r.irq_set_wr_val == 1) injPend[1] <= True;
+  endrule
+
   UInt#(6) len = unpack(r.ctrl_len);
+  Bool tdmMode = cfg.tdm && (r.ctrl_tdm == 1);
 
   rule run;
+    Bool nFrameEv = False;
     if (r.ctrl_en == 0) begin
       cnt  <= 0;
       sckR <= 0;
@@ -91,20 +101,28 @@ module mkI2s#(I2sCfg cfg)(I2sIfc#(aw, dw))
           txSh <= w << 1;
           bitn <= 0;
           chan <= nc;
-          if (chan == 1) r.status_frame_set(1);
+          if (tdmMode) wsR <= (nc == 0) ? 1 : 0;
+          if (chan == 1) nFrameEv = True;
         end else begin
           sdR  <= txSh[31];
           txSh <= txSh << 1;
           bitn <= bitn + 1;
-          if (bitn + 2 == len) wsR <= ~chan;
+          if (tdmMode) wsR <= 0;
+          else if (bitn + 2 == len) wsR <= ~chan;
         end
       end
     end
+    frameEv    <= nFrameEv;
+    injPend[0] <= False;
   endrule
 
   rule show;
     r.rxl_in(rxlR);
     r.rxr_in(rxrR);
+    if (frameEv || injPend[0]) r.status_frame_set(1);
+    r.arch_id_in(32'h0500_0001);
+    r.cap_in({30'b0, pack(cfg.tdm), pack(cfg.rx)});
+    r.version_in(32'h0001_0000);
   endrule
 
   interface regs = r.regs;

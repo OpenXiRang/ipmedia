@@ -22,6 +22,8 @@ cfg = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
 label = cfg.get("label", "")
 knobs = cfg.get("knobs", {})
 rx_on = bool(knobs.get("rx", True))
+tdm_on = bool(knobs.get("tdm", False))
+cap_val = (int(tdm_on) << 1) | int(rx_on)
 
 CTRL, DIV, TXL, TXR, RXL, RXR, STATUS = 0x00, 0x04, 0x08, 0x0C, 0x10, 0x14, 0x18
 # 左声道最高位为一（二补码的负数），右声道为零，两个字的位图互不对称
@@ -70,7 +72,7 @@ import I2s::*;
 
 (* synthesize *)
 module mkI2s@L@Tb(Empty);
-  I2sIfc#(8, 32) d <- mkI2s(I2sCfg { rx: @RX@ });
+  I2sIfc#(8, 32) d <- mkI2s(I2sCfg { rx: @RX@, tdm: @TDM@ });
 
   rule loop;
     d.pins.sd_in(d.pins.sd_o);
@@ -92,6 +94,7 @@ module mkI2s@L@Tb(Empty);
   Reg#(UInt#(16)) loLen[2] <- mkCReg(2, 0);
   Reg#(Bool)     offEdge[2] <- mkCReg(2, False);
   Reg#(UInt#(32)) rises[2] <- mkCReg(2, 0);
+  Reg#(UInt#(16)) wsHiCnt[2] <- mkCReg(2, 0);
 
   rule decode;
     Bit#(1) sck = d.pins.sck;
@@ -104,6 +107,7 @@ module mkI2s@L@Tb(Empty);
     if ((sd != sdP || ws != wsP) && !fall) offEdge[0] <= True;
     // 四个分支互斥：上升沿、下降沿、其余高电平、其余低电平各自计数
     if (rise) begin
+      if (ws == 1) wsHiCnt[0] <= wsHiCnt[0] + 1;
       loLen[0] <= loRun; loRun <= 0; hiRun <= 1; rises[0] <= rises[0] + 1;
       Bit#(32) a = {acc[30:0], sd};
       if (ws != mws) begin
@@ -135,6 +139,13 @@ module mkI2s@L@Tb(Empty);
   endaction;
 
   Stmt test = seq
+    rd(8'hF4);
+    action if (rdR != 32'h0500_0001) begin $display("FAIL arch_id %08h", rdR); bad <= True; end endaction
+    rd(8'hF8);
+    action if (rdR != 32'h@CAP@) begin $display("FAIL cap %08h", rdR); bad <= True; end endaction
+    rd(8'hFC);
+    action if (rdR != 32'h0001_0000) begin $display("FAIL version %08h", rdR); bad <= True; end endaction
+
     wr(8'h@DIV@, 1);
     wr(8'h@TXL@, 32'h@LEFT@);
     wr(8'h@TXR@, 32'h@RIGHT@);
@@ -176,6 +187,18 @@ module mkI2s@L@Tb(Empty);
     delay(200);
     action if (rises[1] != mark) begin $display("FAIL SCK still rises %0d times after en is cleared", rises[1] - mark); bad <= True; end endaction
     action if (d.irq) begin $display("FAIL irq stays high after the frame flag is cleared with the clock stopped"); bad <= True; end endaction
+
+@TDMCHK@
+
+    // IRQ_SET + ien=0 masking test
+    wr(8'h@CTRL@, 32'h00001000); // en=0, ien=0
+    wr(8'h1C, 1);
+    delay(1);
+    action if (d.irq) begin $display("FAIL irq rises with ien=0 on irq_set"); bad <= True; end endaction
+    wr(8'h@CTRL@, 32'h00001002); // en=0, ien=1
+    action if (!d.irq) begin $display("FAIL irq stays low with ien=1 on irq_set"); bad <= True; end endaction
+    wr(8'h@STATUS@, 1);
+    action if (d.irq) begin $display("FAIL irq stays high after W1C clear"); bad <= True; end endaction
   endseq;
 
   FSM fsm <- mkFSM(test);
@@ -204,9 +227,28 @@ endmodule
 endpackage
 '''
 
+tdm_chk = """
+    // TDM 1-SCK frame sync pulse check
+    action wsHiCnt[1] <= 0; offEdge[1] <= False; endaction
+    wr(8'h@DIV@, 1);
+    wr(8'h@CTRL@, 32'h00001005); // len=16, tdm=1, en=1
+    delay(400);
+    wr(8'h@CTRL@, 32'h00001000);
+    wr(8'h@STATUS@, 1);
+    action
+      Bool wrong = False;
+      if (wsHiCnt[1] == 0 || wsHiCnt[1] > 4) begin $display("FAIL TDM wsHiCnt=%0d", wsHiCnt[1]); wrong = True; end
+      if (offEdge[1]) begin $display("FAIL TDM SD/WS off falling edge"); wrong = True; end
+      if (wrong) bad <= True;
+    endaction
+""" if tdm_on else ""
+
 txt = (TEMPLATE.replace("@L@", label)
        .replace("@RXON@", str(rx_on))
        .replace("@RX@", "True" if rx_on else "False")
+       .replace("@TDM@", "True" if tdm_on else "False")
+       .replace("@CAP@", f"{cap_val:08X}")
+       .replace("@TDMCHK@", tdm_chk)
        .replace("@ROUNDS@", rounds())
        .replace("@VERDICT@", verdict)
        .replace("@LEFT@", f"{LEFT:08X}").replace("@RIGHT@", f"{RIGHT:08X}")

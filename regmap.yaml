@@ -9,6 +9,7 @@ regs:
     fields:
       - { name: en,  bits: "0:0",  sw: rw, hw: r, reset: 0 }
       - { name: ien, bits: "1:1",  sw: rw, hw: r, reset: 0 }
+      - { name: tdm, bits: "2:2",  sw: rw, hw: r, reset: 0 }
       # MVP 只做 16、24、32 三档字长，别的写不进去
       - { name: len, bits: "13:8", sw: rw, hw: r, reset: 16, legal: [16, 24, 32] }
   # SCK 半周期多少拍减一。占空比恒为一半，UM11732 表 3 要高、低各不少于 0.35T
@@ -39,3 +40,19 @@ regs:
     desc: a frame of both channels has gone out
     fields:
       - { name: frame, bits: "0:0", sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0 }
+  - name: irq_set
+    offset: 0x1C
+    desc: write 1 to inject software frame interrupt
+    fields: [ { name: val, bits: "0:0", sw: w, hw: na, swmod: true, wrdata: true, reset: 0 } ]
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+  - name: version
+    offset: 0xFC
+    desc: IP version
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
