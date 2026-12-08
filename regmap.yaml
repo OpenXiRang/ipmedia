@@ -1,0 +1,49 @@
+ip: mipi
+contract: { aw: 8, dw: 32 }
+base: 0x1002D000
+size: 0x100
+regs:
+  - name: ctrl
+    offset: 0x00
+    desc: Control ([0] enable, [1] ecc_fix_en, [2] irq_en)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 3 }]
+  - name: hdr_in
+    offset: 0x04
+    desc: 24-bit Packet Header input ({WC[15:0], VC[1:0], DT[5:0]})
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: pkt_cmd
+    offset: 0x08
+    desc: Header op (bit0 process, bit1 inject_1bit_err, bit2 inject_2bit_err)
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: pay_in
+    offset: 0x0C
+    desc: Push 32-bit payload word and update CRC-16-CCITT
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: pkt_word
+    offset: 0x10
+    desc: Corrected 24-bit header plus 8-bit ECC
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: crc_val
+    offset: 0x14
+    desc: Computed payload CRC-16-CCITT
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: pay_out
+    offset: 0x18
+    desc: Last captured payload word
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: sts
+    offset: 0x1C
+    desc: Status ([0] hdr_ok, [1] ecc_1b_fixed, [2] ecc_2b_err, [15:8] rx_cnt)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: arch_id
+    offset: 0xF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]

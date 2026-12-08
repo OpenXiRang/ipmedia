@@ -1,0 +1,60 @@
+name: mipi
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: mipi-xirang-bsv
+  display_name: MIPI CSI-2 and DSI Packet Controller
+  summary: MIPI CSI-2/DSI packet processor with 24-bit Hamming ECC error correction, CRC-16-CCITT verification, and pixel FIFO.
+  category: media
+  subcategories:
+  - mipi
+  - csi2
+  ip_family: mipi
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  fifoDepth:
+    type: int
+    default: 16
+    range: [8, 32]
+features:
+  mode:
+    type: choice
+    values: [csi2, dsi]
+    default: csi2
+    desc: Select CSI-2 camera or DSI display packet framing
+test:
+  unused:
+  - pkt_cmd_wr
+  - pkt_cmd_wr_val
+  - pay_in_wr
+  - pay_in_wr_val
+  extra:
+  - fifoDepth: 8
+    mode: dsi
+  - fifoDepth: 32
+    mode: csi2
+emit:
+- kind: bsv
+  package: Mipi
+  module: mkMipi
+  config_type: MipiCfg
+  interface: MipiIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
