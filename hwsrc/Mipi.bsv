@@ -3,6 +3,7 @@ package Mipi;
 import ConfigReg::*;
 import RegIf::*;
 import MipiRegs::*;
+import MipiEcc::*;
 
 typedef struct {
   String mode;
@@ -12,34 +13,6 @@ interface MipiIfc#(numeric type aw, numeric type dw, numeric type fifoDepth);
   interface RegIf#(aw, dw) regs;
   (* always_ready *) method Bool irq;
 endinterface
-
-function Bit#(6) mipiBitCol(Integer i);
-  // Distinct non-zero 6-bit odd-weight syndrome vectors for bits 0..23
-  case (i)
-    0: return 6'h07;  1: return 6'h0B;  2: return 6'h0D;  3: return 6'h0E;
-    4: return 6'h13;  5: return 6'h15;  6: return 6'h16;  7: return 6'h19;
-    8: return 6'h1A;  9: return 6'h1C; 10: return 6'h23; 11: return 6'h25;
-   12: return 6'h26; 13: return 6'h29; 14: return 6'h2A; 15: return 6'h2C;
-   16: return 6'h31; 17: return 6'h32; 18: return 6'h34; 19: return 6'h38;
-   20: return 6'h1F; 21: return 6'h2F; 22: return 6'h37; default: return 6'h3B;
-  endcase
-endfunction
-
-function Bit#(6) mipiEcc(Bit#(24) d);
-  Bit#(6) p = 0;
-  for (Integer i = 0; i < 24; i = i + 1)
-    if (d[i] == 1'b1) p = p ^ mipiBitCol(i);
-  return p;
-endfunction
-
-function Bit#(16) mipiCrc16(Bit#(16) crc, Bit#(32) w);
-  Bit#(16) c = crc;
-  for (Integer i = 0; i < 32; i = i + 1) begin
-    Bit#(1) fb = c[0] ^ w[i];
-    c = { 1'b0, c[15:1] } ^ (fb == 1'b1 ? 16'h8408 : 16'h0);
-  end
-  return c;
-endfunction
 
 module mkMipi#(MipiCfg cfg)(MipiIfc#(aw, dw, fifoDepth))
     provisos (Mul#(TDiv#(dw, 8), 8, dw), Add#(_a, 8, aw), Add#(_w0, 32, dw));
@@ -88,14 +61,9 @@ module mkMipi#(MipiCfg cfg)(MipiIfc#(aw, dw, fifoDepth))
         pktR   <= { 2'b0, ecc, rxD };
         hdrOkR <= True; fix1R <= False; err2R <= False;
       end else begin
-        Bit#(24) fixed = rxD;
-        Bool single = False;
-        for (Integer i = 0; i < 24; i = i + 1) begin
-          if (syn == mipiBitCol(i) && r.ctrl[1] == 1'b1) begin
-            single = True;
-            fixed[i] = ~rxD[i];
-          end
-        end
+        let corr = mipiEccCorrect(rxD, syn, r.ctrl[1] == 1'b1);
+        Bit#(24) fixed = tpl_1(corr);
+        Bool single = tpl_2(corr);
         pktR <= { 2'b0, ecc, fixed };
         if (single) begin
           hdrOkR <= True; fix1R <= True; err2R <= False;

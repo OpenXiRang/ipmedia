@@ -1,0 +1,39 @@
+package MipiEcc(
+  mipiBitCol,
+  mipiEcc,
+  mipiEccCorrect,
+  mipiCrc16
+) where
+
+import qualified Vector
+import qualified List
+import Gf2
+
+mipiBitCol :: Integer -> Bit 6
+mipiBitCol i = case i of
+  0  -> 0x07; 1  -> 0x0B; 2  -> 0x0D; 3  -> 0x0E
+  4  -> 0x13; 5  -> 0x15; 6  -> 0x16; 7  -> 0x19
+  8  -> 0x1A; 9  -> 0x1C; 10 -> 0x23; 11 -> 0x25
+  12 -> 0x26; 13 -> 0x29; 14 -> 0x2A; 15 -> 0x2C
+  16 -> 0x31; 17 -> 0x32; 18 -> 0x34; 19 -> 0x38
+  20 -> 0x1F; 21 -> 0x2F; 22 -> 0x37; _  -> 0x3B
+
+mipiEcc :: Bit 24 -> Bit 6
+mipiEcc d =
+  List.foldl (\ p i -> if d[i:i] == 1 then p ^ mipiBitCol i else p) (0 :: Bit 6) (List.upto 0 23)
+
+mipiEccCorrect :: Bit 24 -> Bit 6 -> Bool -> (Bit 24, Bool, Bool)
+mipiEccCorrect rxD syn allowFix =
+  if syn == 0 then (rxD, False, False)
+  else if not allowFix then (rxD, False, True)
+  else case List.find (\ i -> syn == mipiBitCol i) (List.upto 0 23) of
+         Just i  -> (rxD ^ ((1 :: Bit 24) << i), True, False)
+         Nothing -> (rxD, False, True)
+
+mipiCrcModel :: CrcModel 16
+mipiCrcModel = CrcModel { poly = 0x1021; seed = 0xFFFF; refin = True; refout = True; xorout = 0x0000 }
+
+mipiCrc16 :: Bit 16 -> Bit 32 -> Bit 16
+mipiCrc16 crc w =
+  let bytes :: Vector.Vector 4 (Bit 8) = unpack w
+  in reverseBits (crcBytes mipiCrcModel (reverseBits crc) bytes)
