@@ -1,0 +1,49 @@
+name: i2s
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: i2s-tapeout-bsv
+  display_name: I2S controller
+  summary: I2S controller that clocks a stereo frame out and reads one back, 
+    with the word length set at run time.
+  category: peripheral
+  subcategories:
+  - audio
+  ip_family: i2s
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params: {}
+features:
+  rx:
+    type: bool
+    default: true
+  tdm:
+    type: bool
+    default: false
+emit:
+- kind: bsv
+  package: I2s
+  module: mkI2s
+  config_type: I2sCfg
+  interface: I2sIfc
+  ctrl: regs
+  pins:
+  - name: pins
+    type: I2sPins
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
