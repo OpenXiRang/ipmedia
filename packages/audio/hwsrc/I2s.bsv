@@ -4,7 +4,7 @@ package I2s;
 // 高位先出；接收端在上升沿锁存；WS = 0 是左声道；WS 在 MSB 之前一个时钟周期变化。
 
 import RegIf::*;
-import I2sRegs::*;
+import AudioRegs::*;
 
 typedef struct {
   Bool rx;
@@ -29,7 +29,7 @@ module mkI2s#(I2sCfg cfg)(I2sIfc#(aw, dw))
     provisos (Mul#(TDiv#(dw, 8), 8, dw), Add#(_a, 8, aw), Add#(_b, 1, dw),
               Add#(_c, 6, dw), Add#(_d, 16, dw), Add#(_e, 32, dw));
 
-  I2sRegsIfc#(aw, dw) r <- mkI2sRegs(I2sRegsCfg { rx: cfg.rx });
+  AudioRegsIfc#(aw, dw) r <- mkAudioRegs(AudioRegsCfg { rx: cfg.rx });
 
   // 恒零的只读寄存器：特性关掉时占位，综合器整片消掉
   function Reg#(t) roReg(t v) = interface Reg;

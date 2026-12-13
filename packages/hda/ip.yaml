@@ -1,12 +1,14 @@
 name: hda
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang: bsv
 identity:
   slug: hda-xirang-bsv
   display_name: Intel HD Audio Controller
-  summary: Intel HDA controller supporting GCTL reset, STATESTS codec discovery, immediate verb interface, and PCM stream FIFO.
+  summary: Intel HDA controller supporting GCTL reset, STATESTS codec discovery, immediate
+    verb interface, and PCM stream FIFO.
   category: media
   subcategories:
   - audio
@@ -56,5 +58,6 @@ emit:
 - kind: verilog-flat
   bus: apb4
 deps:
-  hwcore: ^0.1
+  xrabi: ^0.1
+dev_deps:
   amba: ^0.1

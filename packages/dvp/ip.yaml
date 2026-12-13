@@ -1,12 +1,14 @@
 name: dvp
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang: bsv
 identity:
-  slug: dvp-tapeout-bsv
+  slug: dvp-openxirang-bsv
   display_name: Parallel DVP camera capture controller
-  summary: Parallel digital video port (DVP) camera interface with programmable sync polarity, hardware ROI cropping, 32-bit pixel packing and FIFO.
+  summary: Parallel digital video port (DVP) camera interface with programmable sync
+    polarity, hardware ROI cropping, 32-bit pixel packing and FIFO.
   category: peripheral
   subcategories:
   - video
@@ -28,11 +30,15 @@ params:
   dataWidth:
     type: int
     default: 8
-    range: [8, 12]
+    range:
+    - 8
+    - 12
   fifoDepth:
     type: int
     default: 8
-    range: [4, 32]
+    range:
+    - 4
+    - 32
 features:
   roi:
     type: bool
@@ -50,9 +56,11 @@ emit:
   pins:
   - name: cam
     type: DvpPins
-    targs: [dataWidth]
+    targs:
+    - dataWidth
 - kind: verilog-flat
   bus: apb4
 deps:
-  hwcore: ^0.1
+  xrabi: ^0.1
+dev_deps:
   amba: ^0.1

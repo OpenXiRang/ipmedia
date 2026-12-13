@@ -1,17 +1,18 @@
-name: i2s
+name: audio
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang: bsv
 identity:
-  slug: i2s-tapeout-bsv
-  display_name: I2S controller
-  summary: I2S controller that clocks a stereo frame out and reads one back, 
-    with the word length set at run time.
+  slug: audio-openxirang-bsv
+  display_name: Unified Audio Controller (I2S / TDM / PDM / S/PDIF)
+  summary: I2S controller that clocks a stereo frame out and reads one back, with
+    the word length set at run time.
   category: peripheral
   subcategories:
   - audio
-  ip_family: i2s
+  ip_family: audio
   integration_profile:
   - apb4-slave
   maturity: simulated
@@ -45,5 +46,6 @@ emit:
 - kind: verilog-flat
   bus: apb4
 deps:
-  hwcore: ^0.1
+  xrabi: ^0.1
+dev_deps:
   amba: ^0.1

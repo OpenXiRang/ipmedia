@@ -1,4 +1,4 @@
-ip: i2s
+ip: audio
 contract: { aw: 8, dw: 32 }
 base: 0x10010000
 size: 0x100

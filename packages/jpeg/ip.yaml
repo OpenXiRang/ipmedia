@@ -1,12 +1,14 @@
 name: jpeg
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang: bh
 identity:
   slug: jpeg-xirang-bsv
   display_name: Baseline JPEG DCT and Quantizer Engine
-  summary: Synthesizable 1D/2D fixed-point DCT/IDCT engine with quantizer, RLE token emitter, and optional RGB-to-YCbCr converter.
+  summary: Synthesizable 1D/2D fixed-point DCT/IDCT engine with quantizer, RLE token
+    emitter, and optional RGB-to-YCbCr converter.
   category: media
   subcategories:
   - jpeg
@@ -28,7 +30,9 @@ params:
   blockDim:
     type: int
     default: 8
-    range: [4, 8]
+    range:
+    - 4
+    - 8
 features:
   colorConv:
     type: bool
@@ -57,5 +61,6 @@ emit:
 - kind: verilog-flat
   bus: apb4
 deps:
-  hwcore: ^0.1
+  xrabi: ^0.1
+dev_deps:
   amba: ^0.1

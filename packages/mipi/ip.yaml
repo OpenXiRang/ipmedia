@@ -1,14 +1,16 @@
 name: mipi
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang:
 - bsv
 - bh
 identity:
   slug: mipi-xirang-bsv
   display_name: MIPI CSI-2 and DSI Packet Controller
-  summary: MIPI CSI-2/DSI packet processor with 24-bit Hamming ECC error correction, CRC-16-CCITT verification, and pixel FIFO.
+  summary: MIPI CSI-2/DSI packet processor with 24-bit Hamming ECC error correction,
+    CRC-16-CCITT verification, and pixel FIFO.
   category: media
   subcategories:
   - mipi
@@ -30,11 +32,15 @@ params:
   fifoDepth:
     type: int
     default: 16
-    range: [8, 32]
+    range:
+    - 8
+    - 32
 features:
   mode:
     type: choice
-    values: [csi2, dsi]
+    values:
+    - csi2
+    - dsi
     default: csi2
     desc: Select CSI-2 camera or DSI display packet framing
 test:
@@ -58,5 +64,7 @@ emit:
 - kind: verilog-flat
   bus: apb4
 deps:
-  hwcore: ^0.1
+  xrabi: ^0.1
+  xrmath: ^0.1
+dev_deps:
   amba: ^0.1
