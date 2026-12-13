@@ -1,0 +1,9 @@
+xirang-workspace: 1
+members:
+  - packages/audio
+  - packages/hda
+  - packages/lcdc
+  - packages/hdmi
+  - packages/dvp
+  - packages/mipi
+  - packages/jpeg
