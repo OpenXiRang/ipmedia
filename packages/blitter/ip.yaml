@@ -1,0 +1,32 @@
+name: blitter
+version: 0.1.0
+spec: '2.0'
+kind: ip
+layer: L4
+lang:
+- bsv
+identity:
+  slug: blitter-openxirang-bsv
+  display_name: 2D Alpha Blitter & CSC DMA
+  summary: 2D layer copy, Porter-Duff alpha blend, RGB565/ARGB8888 CSC, and bounds-checked
+    framebuffer rect-fill DMA.
+  category: media
+  ip_family: blitter
+  maturity: formal
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+deps:
+  xrabi: ^0.1
+  xrmath: ^0.1
+  xrchan: ^0.1
+sched:
+  sigma:
+    ctrl:
+      req_to_rdy: false
+      req_to_rsp: true
+      rdy_to_req: false
+      rsp_to_req: false

@@ -1,0 +1,33 @@
+name: edp
+version: 0.1.0
+spec: '2.0'
+kind: ip
+layer: L4
+lang:
+- bsv
+identity:
+  slug: edp-openxirang-bsv
+  display_name: DisplayPort / eDP Main-Link Framer
+  summary: DisplayPort/eDP Transfer Unit micro-packet framer (Mvid/Nvid) and Manchester
+    AUX channel over B11 PipeGroupIfc.
+  category: media
+  ip_family: edp
+  maturity: formal
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+deps:
+  xrabi: ^0.1
+  xrmath: ^0.1
+  xrchan: ^0.1
+  xrphy: ^0.1
+sched:
+  sigma:
+    ctrl:
+      req_to_rdy: false
+      req_to_rsp: true
+      rdy_to_req: false
+      rsp_to_req: false

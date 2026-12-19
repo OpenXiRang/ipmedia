@@ -1,0 +1,10 @@
+[options]
+mode prove
+depth 8
+[engines]
+smtbmc z3
+[script]
+read -formal -DFORMAL isp_fv.v
+prep -top isp_fv
+[files]
+isp_fv.v

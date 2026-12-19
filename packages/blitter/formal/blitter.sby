@@ -1,0 +1,10 @@
+[options]
+mode prove
+depth 8
+[engines]
+smtbmc z3
+[script]
+read -formal -DFORMAL blitter_fv.v
+prep -top blitter_fv
+[files]
+blitter_fv.v
