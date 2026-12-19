@@ -20,4 +20,34 @@ module mkDsi(DsiIfc);
     return {2'b00, dsiHeaderEcc(hdr), hdr};
   endmethod
 endmodule
+import RegIf::*;
+
+typedef struct { Bit#(0) none; } DsiCfg;
+
+interface DsiNodeIfc#(numeric type aw, numeric type dw);
+  interface RegIf#(aw, dw) regs;
+endinterface
+
+module mkDsiNode#(DsiCfg cfg)(DsiNodeIfc#(aw, dw))
+    provisos (Add#(a__, 8, aw), Add#(b__, 32, dw));
+  DsiIfc core <- mkDsi;
+  Reg#(Bit#(32)) hdrR <- mkReg(0);
+  interface RegIf regs;
+    method ActionValue#(RegRsp#(dw)) access(RegReq#(aw, dw) r);
+      Bit#(8) off = truncate(r.addr);
+      Bit#(32) wd = truncate(r.wdata);
+      Bit#(32) rd = 0;
+      Bool err = False;
+      if (r.write) begin
+        if (off == 8'h00) hdrR <= core.buildShortPkt(wd[5:0], wd[7:6], wd[23:8]);
+        else err = True;
+      end else begin
+        if (off == 8'h00) rd = hdrR;
+        else err = True;
+      end
+      return RegRsp { rdata: zeroExtend(rd), err: err };
+    endmethod
+  endinterface
+endmodule
 endpackage
+

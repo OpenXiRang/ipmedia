@@ -25,4 +25,39 @@ module mkEdp(EdpIfc);
     else tout <= tout + 1;
   endmethod
 endmodule
+import RegIf::*;
+
+typedef struct { Bit#(0) none; } EdpCfg;
+
+interface EdpNodeIfc#(numeric type aw, numeric type dw);
+  interface RegIf#(aw, dw) regs;
+endinterface
+
+module mkEdpNode#(EdpCfg cfg)(EdpNodeIfc#(aw, dw))
+    provisos (Add#(a__, 8, aw), Add#(b__, 32, dw));
+  EdpIfc core <- mkEdp;
+  interface RegIf regs;
+    method ActionValue#(RegRsp#(dw)) access(RegReq#(aw, dw) r);
+      Bit#(8) off = truncate(r.addr);
+      Bit#(32) wd = truncate(r.wdata);
+      Bit#(32) rd = 0;
+      Bool err = False;
+      if (r.write) begin
+        case (off)
+          8'h00: core.setTuSize(wd[6:0], wd[14:8]);
+          8'h04: core.auxStep(wd[0] == 1, wd[1] == 1);
+          default: err = True;
+        endcase
+      end else begin
+        case (off)
+          8'h00: rd = zeroExtend(core.tuValid);
+          8'h04: rd = zeroExtend(pack(core.auxTimedOut));
+          default: err = True;
+        endcase
+      end
+      return RegRsp { rdata: zeroExtend(rd), err: err };
+    endmethod
+  endinterface
+endmodule
 endpackage
+

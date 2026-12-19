@@ -8,8 +8,8 @@ lang:
 identity:
   slug: blitter-openxirang-bsv
   display_name: 2D Alpha Blitter & CSC DMA
-  summary: 2D layer copy, Porter-Duff alpha blend, RGB565/ARGB8888 CSC, and bounds-checked
-    framebuffer rect-fill DMA.
+  summary: 2D layer copy, Porter-Duff alpha blend, RGB565/ARGB8888 CSC, and bounds-checked framebuffer
+    rect-fill DMA.
   category: media
   ip_family: blitter
   maturity: formal
@@ -30,3 +30,10 @@ sched:
       req_to_rsp: true
       rdy_to_req: false
       rsp_to_req: false
+emit:
+- kind: bsv
+  package: Blitter
+  module: mkBlitterNode
+  config_type: BlitterCfg
+  interface: BlitterNodeIfc
+  ctrl: regs

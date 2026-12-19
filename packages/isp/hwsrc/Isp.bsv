@@ -31,4 +31,42 @@ module mkIsp#(Bit#(12) blackLevel, Bit#(8) awbGainR, Bit#(8) awbGainB)(IspIfc);
     v <= False;
   endmethod
 endmodule
+import RegIf::*;
+
+typedef struct { Bit#(0) none; } IspCfg;
+
+interface IspNodeIfc#(numeric type aw, numeric type dw);
+  interface RegIf#(aw, dw) regs;
+endinterface
+
+module mkIspNode#(IspCfg cfg)(IspNodeIfc#(aw, dw))
+    provisos (Add#(a__, 8, aw), Add#(b__, 32, dw));
+  IspIfc core <- mkIsp(12'd64, 8'd128, 8'd128);
+  interface RegIf regs;
+    method ActionValue#(RegRsp#(dw)) access(RegReq#(aw, dw) r);
+      Bit#(8) off = truncate(r.addr);
+      Bit#(32) wd = truncate(r.wdata);
+      Bit#(32) rd = 0;
+      Bool err = False;
+      if (r.write) begin
+        if (off == 8'h00 && core.canEnq)
+          core.enqRaw(wd[11:0], wd[12] == 1, wd[13] == 1);
+        else if (off == 8'h04 && core.outValid)
+          core.deqOut;
+        else
+          err = True;
+      end else begin
+        if (off == 8'h00)
+          rd = {30'd0, pack(core.outValid), pack(core.canEnq)};
+        else if (off == 8'h04) begin
+          RgbPixel px = core.firstOut;
+          rd = {6'd0, px.r[11:4], px.g[11:4], px.b[11:4], pack(px.sof), pack(px.eol)};
+        end else
+          err = True;
+      end
+      return RegRsp { rdata: zeroExtend(rd), err: err };
+    endmethod
+  endinterface
+endmodule
 endpackage
+

@@ -8,8 +8,8 @@ lang:
 identity:
   slug: isp-openxirang-bsv
   display_name: 5-Stage Streaming Camera ISP
-  summary: Pipe-and-filter Bayer ISP (dead-pixel median, black-level, gray-world AWB,
-    Malvar 5x5 demosaic, LUT gamma) with CustomIspStage slot.
+  summary: Pipe-and-filter Bayer ISP (dead-pixel median, black-level, gray-world AWB, Malvar 5x5 demosaic,
+    LUT gamma) with CustomIspStage slot.
   category: media
   ip_family: isp
   maturity: formal
@@ -30,3 +30,10 @@ sched:
       req_to_rsp: true
       rdy_to_req: false
       rsp_to_req: false
+emit:
+- kind: bsv
+  package: Isp
+  module: mkIspNode
+  config_type: IspCfg
+  interface: IspNodeIfc
+  ctrl: regs

@@ -8,8 +8,7 @@ lang:
 identity:
   slug: dsi-openxirang-bsv
   display_name: MIPI DSI Host Controller
-  summary: MIPI DSI video/command packetizer with 24-bit Hamming ECC and CRC-16 over
-    B11 DPhyPpiIfc.
+  summary: MIPI DSI video/command packetizer with 24-bit Hamming ECC and CRC-16 over B11 DPhyPpiIfc.
   category: media
   ip_family: dsi
   maturity: formal
@@ -31,3 +30,10 @@ sched:
       req_to_rsp: true
       rdy_to_req: false
       rsp_to_req: false
+emit:
+- kind: bsv
+  package: Dsi
+  module: mkDsiNode
+  config_type: DsiCfg
+  interface: DsiNodeIfc
+  ctrl: regs

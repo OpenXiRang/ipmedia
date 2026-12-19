@@ -8,8 +8,8 @@ lang:
 identity:
   slug: edp-openxirang-bsv
   display_name: DisplayPort / eDP Main-Link Framer
-  summary: DisplayPort/eDP Transfer Unit micro-packet framer (Mvid/Nvid) and Manchester
-    AUX channel over B11 PipeGroupIfc.
+  summary: DisplayPort/eDP Transfer Unit micro-packet framer (Mvid/Nvid) and Manchester AUX channel over
+    B11 PipeGroupIfc.
   category: media
   ip_family: edp
   maturity: formal
@@ -31,3 +31,10 @@ sched:
       req_to_rsp: true
       rdy_to_req: false
       rsp_to_req: false
+emit:
+- kind: bsv
+  package: Edp
+  module: mkEdpNode
+  config_type: EdpCfg
+  interface: EdpNodeIfc
+  ctrl: regs
