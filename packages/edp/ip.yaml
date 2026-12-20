@@ -38,3 +38,5 @@ emit:
   config_type: EdpCfg
   interface: EdpNodeIfc
   ctrl: regs
+requires:
+- tech.phy.hard_serdes

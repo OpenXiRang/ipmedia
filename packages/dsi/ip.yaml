@@ -37,3 +37,5 @@ emit:
   config_type: DsiCfg
   interface: DsiNodeIfc
   ctrl: regs
+requires:
+- tech.phy.lvds_io
